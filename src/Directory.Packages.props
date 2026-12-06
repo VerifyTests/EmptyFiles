@@ -9,12 +9,12 @@
     <PackageVersion Include="Squash" Version="2.2.0" />
     <PackageVersion Include="Polyfill" Version="12.0.0" />
     <PackageVersion Include="ProjectFiles" Version="1.6.0" />
-    <PackageVersion Include="TUnit" Version="1.90.5" />
+    <PackageVersion Include="TUnit" Version="1.90.6" />
     <PackageVersion Include="Sbom" Version="1.0.0" />
     <PackageVersion Include="System.Memory" Version="4.6.3" />
     <!-- Keep at 8 to support old frameworks -->
     <PackageVersion Include="System.Collections.Immutable" Version="8.0.0" Pinned="true" />
     <PackageVersion Include="System.ValueTuple" Version="4.5.0" Pinned="true" />
-    <PackageVersion Include="Verify" Version="33.8.0" />
+    <PackageVersion Include="Verify" Version="33.9.0" />
   </ItemGroup>
 </Project>
