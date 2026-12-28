@@ -19,4 +19,11 @@
     <PackageReference Include="Verify" />
     <ProjectReference Include="..\EmptyFiles\EmptyFiles.csproj" />
   </ItemGroup>
+  <!-- Used to check that the image templates can be decoded -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="PresentationCore" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
 </Project>

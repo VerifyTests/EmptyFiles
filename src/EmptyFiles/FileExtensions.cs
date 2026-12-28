@@ -65,62 +65,46 @@ public static class FileExtensions
         return IsTextExtension(extension);
     }
 
-    public static void RemoveTextExtension(string extension)
-    {
-        extension = Guard.ValidExtension(extension);
-        var copy = new HashSet<string>(textExtensions, StringComparer.OrdinalIgnoreCase);
-        copy.Remove(extension);
-        textExtensions = copy.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
-        textExtensionsWithoutDot = BuildWithoutDot();
-    }
+    public static void RemoveTextExtension(string extension) =>
+        RemoveTextExtensions(extension);
 
     public static void RemoveTextExtension(CharSpan extension) =>
         RemoveTextExtension(extension.ToString());
 
-    public static void RemoveTextExtensions(params string[] extensions)
-    {
-        foreach (var extension in extensions)
-        {
-            RemoveTextExtension(extension);
-        }
-    }
+    public static void RemoveTextExtensions(params string[] extensions) =>
+        RemoveTextExtensions((IEnumerable<string>) extensions);
 
     public static void RemoveTextExtensions(IEnumerable<string> extensions)
     {
+        var copy = new HashSet<string>(textExtensions, StringComparer.OrdinalIgnoreCase);
         foreach (var extension in extensions)
         {
-            RemoveTextExtension(extension);
+            copy.Remove(Guard.ValidExtension(extension));
         }
-    }
 
-    public static void AddTextExtension(string extension)
-    {
-        extension = Guard.ValidExtension(extension);
-        var copy = new HashSet<string>(textExtensions, StringComparer.OrdinalIgnoreCase)
-        {
-            extension
-        };
-        textExtensions = copy.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+        textExtensions = copy;
         textExtensionsWithoutDot = BuildWithoutDot();
     }
+
+    public static void AddTextExtension(string extension) =>
+        AddTextExtensions(extension);
 
     public static void AddTextExtension(CharSpan extension) =>
         AddTextExtension(extension.ToString());
 
-    public static void AddTextExtensions(params string[] extensions)
-    {
-        foreach (var extension in extensions)
-        {
-            AddTextExtension(extension);
-        }
-    }
+    public static void AddTextExtensions(params string[] extensions) =>
+        AddTextExtensions((IEnumerable<string>) extensions);
 
     public static void AddTextExtensions(IEnumerable<string> extensions)
     {
+        var copy = new HashSet<string>(textExtensions, StringComparer.OrdinalIgnoreCase);
         foreach (var extension in extensions)
         {
-            AddTextExtension(extension);
+            copy.Add(Guard.ValidExtension(extension));
         }
+
+        textExtensions = copy;
+        textExtensionsWithoutDot = BuildWithoutDot();
     }
 
     public static void AddTextFileConvention(IsTextFile convention) =>
@@ -128,8 +112,11 @@ public static class FileExtensions
 
     static List<IsTextFile> textFileConventions = [];
 
+    // HashSet instead of FrozenSet, since loading and building frozen sets adds over 3ms to a
+    // process that only checks extensions, for example a test run with only text snapshots.
+    // Never mutated once assigned: add and remove swap in a changed copy.
     //From https://github.com/sindresorhus/text-extensions/blob/master/text-extensions.json
-    static FrozenSet<string> textExtensions = new HashSet<string>
+    static HashSet<string> textExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
             ".ada",
             ".adb",
@@ -477,17 +464,14 @@ public static class FileExtensions
             ".yml",
             ".zsh",
             ".zshrc"
-        }
-        .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+        };
 
     // Parallel set of the same extensions without the leading dot, so that the
     // dotless overload of IsTextExtension can look up without allocating.
-    static FrozenSet<string> textExtensionsWithoutDot = BuildWithoutDot();
+    static HashSet<string> textExtensionsWithoutDot = BuildWithoutDot();
 
-    static FrozenSet<string> BuildWithoutDot() =>
-        textExtensions
-            .Select(_ => _[1..])
-            .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+    static HashSet<string> BuildWithoutDot() =>
+        new(textExtensions.Select(_ => _[1..]), StringComparer.OrdinalIgnoreCase);
 
     public static IReadOnlyCollection<string> TextExtensions => textExtensions;
 

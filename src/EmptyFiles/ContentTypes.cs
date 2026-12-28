@@ -10,7 +10,56 @@ public static class ContentTypes
         }
     }
 
-    static Dictionary<string, string> extensionToMedia = new(StringComparer.OrdinalIgnoreCase);
+    // Extensions of the shipped templates that mediaToExtension has no entry for.
+    // Only used to find a media type. Adding these to mediaToExtension would change the
+    // extension that TryGetExtension returns.
+    static Dictionary<string, string> extensionToMedia = new(StringComparer.OrdinalIgnoreCase)
+    {
+        {"7z", "application/x-7z-compressed"},
+        {"7zip", "application/x-7z-compressed"},
+        {"avif", "image/avif"},
+        {"bz2", "application/x-bzip2"},
+        {"bzip2", "application/x-bzip2"},
+        {"dds", "image/vnd.ms-dds"},
+        {"dib", "image/bmp"},
+        {"emf", "image/emf"},
+        {"exif", "image/jpeg"},
+        {"gpkg", "application/geopackage+sqlite3"},
+        {"gz", "application/gzip"},
+        {"gzip", "application/gzip"},
+        {"heif", "image/heif"},
+        {"ico", "image/vnd.microsoft.icon"},
+        {"j2c", "image/j2c"},
+        {"jfif", "image/jpeg"},
+        {"jp2", "image/jp2"},
+        {"jpc", "image/j2c"},
+        {"jpe", "image/jpeg"},
+        {"jpeg", "image/jpeg"},
+        {"jxr", "image/jxr"},
+        {"kmz", "application/vnd.google-earth.kmz"},
+        {"mbtiles", "application/vnd.sqlite3"},
+        {"nupkg", "application/zip"},
+        {"odp", "application/vnd.oasis.opendocument.presentation"},
+        {"ods", "application/vnd.oasis.opendocument.spreadsheet"},
+        {"odt", "application/vnd.oasis.opendocument.text"},
+        {"pbm", "image/x-portable-bitmap"},
+        {"pcx", "image/vnd.zbrush.pcx"},
+        {"pdf", "application/pdf"},
+        {"pgm", "image/x-portable-graymap"},
+        {"pmtiles", "application/vnd.pmtiles"},
+        {"ppm", "image/x-portable-pixmap"},
+        {"rle", "image/bmp"},
+        {"rtf", "application/rtf"},
+        {"shp", "application/vnd.shp"},
+        {"shx", "application/vnd.shx"},
+        {"tar", "application/x-tar"},
+        {"tga", "image/x-tga"},
+        {"tif", "image/tiff"},
+        {"wdp", "image/vnd.ms-photo"},
+        {"webp", "image/webp"},
+        {"wmp", "image/vnd.ms-photo"},
+        {"xz", "application/x-xz"}
+    };
 
     public static bool IsText(string? mediaType) =>
         IsText(mediaType, out _);
@@ -53,31 +102,28 @@ public static class ContentTypes
             mediaType = mediaType[..indexOf];
         }
 
+        mediaType = mediaType.Trim();
+
         if (mediaToExtension.TryGetValue(mediaType, out extension))
         {
             return true;
         }
 
-        var mediaTypeSpan = mediaType.AsSpan();
-        var plusIndex = mediaTypeSpan.LastIndexOf('+');
-
-        if (plusIndex > -1)
+        var separatorIndex = mediaType.LastIndexOf('+');
+        if (separatorIndex == -1)
         {
-            extension = mediaTypeSpan[(plusIndex + 1)..]
-                .ToString();
-            return true;
+            separatorIndex = mediaType.LastIndexOf('/');
         }
 
-        var slashIndex = mediaTypeSpan.LastIndexOf('/');
-
-        if (slashIndex > -1)
+        // Nothing after the separator, for example "text/", means there is no extension.
+        if (separatorIndex == -1 ||
+            separatorIndex == mediaType.Length - 1)
         {
-            extension = mediaTypeSpan[(slashIndex + 1)..]
-                .ToString();
-            return true;
+            return false;
         }
 
-        return false;
+        extension = mediaType[(separatorIndex + 1)..];
+        return true;
     }
 
     static Dictionary<string, string> mediaToExtension = new(StringComparer.OrdinalIgnoreCase)

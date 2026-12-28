@@ -14,6 +14,63 @@
     }
 
     [Test]
+    [Arguments("application/json ; charset=utf-8")]
+    [Arguments(" application/json ")]
+    [Arguments("foo/bar+json ; charset=utf-8")]
+    public async Task WhitespaceIsIgnored(string mediaType)
+    {
+        await Assert.That(ContentTypes.TryGetExtension(mediaType, out var extension)).IsTrue();
+        await Assert.That(extension).IsEqualTo("json");
+        await Assert.That(ContentTypes.IsText(mediaType)).IsTrue();
+    }
+
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
+    [Arguments("text")]
+    [Arguments("text/")]
+    [Arguments("text/ ; charset=utf-8")]
+    [Arguments("application/foo+")]
+    public async Task NoExtension(string? mediaType)
+    {
+        await Assert.That(ContentTypes.TryGetExtension(mediaType, out var extension)).IsFalse();
+        await Assert.That(extension).IsNull();
+        await Assert.That(ContentTypes.IsText(mediaType)).IsFalse();
+    }
+
+    [Test]
+    public async Task EveryTemplateHasMediaType()
+    {
+        var missing = AllFiles.Files
+            // Registered by Tests.RegisterUseFile
+            .Where(_ => _.Key != ".usefileext")
+            .Where(_ => !ContentTypes.TryGetMediaType(_.Key, out var _))
+            .Select(_ => _.Key);
+        await Assert.That(missing).IsEmpty();
+    }
+
+    [Test]
+    [Arguments("jpeg", "image/jpeg")]
+    [Arguments("jpg", "image/jpeg")]
+    [Arguments(".PDF", "application/pdf")]
+    [Arguments("webp", "image/webp")]
+    [Arguments("zip", "application/x-zip-compressed")]
+    public async Task TryGetMediaType_template(string extension, string expected)
+    {
+        await Assert.That(ContentTypes.TryGetMediaType(extension, out var media)).IsTrue();
+        await Assert.That(media).IsEqualTo(expected);
+    }
+
+    // The extension is used in snapshot file names, so must not change when the media type
+    // of another extension is added.
+    [Test]
+    public async Task GzipExtensionIsUnchanged()
+    {
+        await Assert.That(ContentTypes.TryGetExtension("application/gzip", out var extension)).IsTrue();
+        await Assert.That(extension).IsEqualTo("gzip");
+    }
+
+    [Test]
     public async Task TryGetMediaType()
     {
         await Assert.That(ContentTypes.TryGetMediaType("json", out var media)).IsTrue();

@@ -125,6 +125,26 @@ public class ExtensionsTests
     }
 
     [Test]
+    public async Task AddRemoveTextExtensions()
+    {
+        string[] extensions = [".many1", "many2", ".MANY3"];
+        FileExtensions.AddTextExtensions(extensions);
+        await Assert.That(FileExtensions.IsTextExtension("many1")).IsTrue();
+        await Assert.That(FileExtensions.IsTextExtension(".many2")).IsTrue();
+        await Assert.That(FileExtensions.IsTextExtension("many3".AsSpan())).IsTrue();
+        await Assert.That(FileExtensions.TextExtensions.Contains(".many2")).IsTrue();
+
+        FileExtensions.RemoveTextExtensions(extensions.Take(2));
+        await Assert.That(FileExtensions.IsTextExtension("many1")).IsFalse();
+        await Assert.That(FileExtensions.IsTextExtension(".many2")).IsFalse();
+        await Assert.That(FileExtensions.IsTextExtension("many3")).IsTrue();
+
+        FileExtensions.RemoveTextExtensions(".many3");
+        await Assert.That(FileExtensions.IsTextExtension(".many3")).IsFalse();
+        await Assert.That(FileExtensions.IsTextExtension(".txt")).IsTrue();
+    }
+
+    [Test]
     [Arguments("bicepparam")]
     [Arguments("BICEPPARAM")]
     [Arguments("BicepParam")]

@@ -60,36 +60,36 @@ All files: https://github.com/VerifyTests/EmptyFiles/tree/main/files
 
 ### Image
 
-  * .avif (70 bytes)
+  * .avif (298 bytes)
   * .bmp (58 bytes)
-  * .dds (132 bytes)
+  * .dds (136 bytes)
   * .dib (58 bytes)
-  * .emf (132 bytes)
-  * .exif (139 bytes)
+  * .emf (620 bytes)
+  * .exif (734 bytes)
   * .gif (28 bytes)
   * .heic (32 bytes)
   * .heif (32 bytes)
-  * .ico (68 bytes)
-  * .j2c (44 bytes)
-  * .jfif (139 bytes)
-  * .jp2 (77 bytes)
-  * .jpc (44 bytes)
-  * .jpe (139 bytes)
-  * .jpeg (139 bytes)
-  * .jpg (139 bytes)
-  * .jxr (48 bytes)
+  * .ico (70 bytes)
+  * .j2c (270 bytes)
+  * .jfif (734 bytes)
+  * .jp2 (355 bytes)
+  * .jpc (270 bytes)
+  * .jpe (734 bytes)
+  * .jpeg (734 bytes)
+  * .jpg (734 bytes)
+  * .jxr (300 bytes)
   * .pbm (8 bytes)
-  * .pcx (129 bytes)
+  * .pcx (131 bytes)
   * .pgm (10 bytes)
   * .png (67 bytes)
   * .ppm (12 bytes)
   * .rle (58 bytes)
   * .tga (21 bytes)
-  * .tif (198 bytes)
-  * .tiff (198 bytes)
-  * .wdp (48 bytes)
-  * .webp (26 bytes)
-  * .wmp (48 bytes)
+  * .tif (250 bytes)
+  * .tiff (250 bytes)
+  * .wdp (300 bytes)
+  * .webp (228 bytes)
+  * .wmp (300 bytes)
 
 ### Map
 
@@ -184,7 +184,7 @@ Creates a new empty file
 ```cs
 AllFiles.CreateFile(pathOfFileToCreate);
 ```
-<sup><a href='/src/Tests/Tests.cs#L257-L261' title='Snippet source file'>snippet source</a> | <a href='#snippet-CreateFile' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Tests.cs#L258-L262' title='Snippet source file'>snippet source</a> | <a href='#snippet-CreateFile' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Throws an exception if the extension is not known. There is also a `TryCreateFile` that will return false if the extension is not known.
@@ -201,7 +201,7 @@ Gets the path to an empty file for a given extension
 ```cs
 var path = AllFiles.GetPathFor(".jpg");
 ```
-<sup><a href='/src/Tests/Tests.cs#L237-L241' title='Snippet source file'>snippet source</a> | <a href='#snippet-GetPathFor' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Tests.cs#L238-L242' title='Snippet source file'>snippet source</a> | <a href='#snippet-GetPathFor' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Throws an exception if the extension is not known. There is also a `TryGetPathFor` that will return false if the extension is not known.
@@ -219,7 +219,7 @@ await Assert.That(AllFiles.IsEmptyFile(path)).IsTrue();
 var temp = Path.GetTempFileName();
 await Assert.That(AllFiles.IsEmptyFile(temp)).IsFalse();
 ```
-<sup><a href='/src/Tests/Tests.cs#L286-L293' title='Snippet source file'>snippet source</a> | <a href='#snippet-IsEmptyFile' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Tests.cs#L287-L294' title='Snippet source file'>snippet source</a> | <a href='#snippet-IsEmptyFile' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -235,7 +235,7 @@ foreach (var path in AllFiles.AllPaths)
     Trace.WriteLine(path);
 }
 ```
-<sup><a href='/src/Tests/Tests.cs#L333-L340' title='Snippet source file'>snippet source</a> | <a href='#snippet-AllPaths' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Tests.cs#L348-L355' title='Snippet source file'>snippet source</a> | <a href='#snippet-AllPaths' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -249,7 +249,7 @@ Use or replace a file
 AllFiles.UseFile(Category.Document, pathToFile);
 await Assert.That(AllFiles.DocumentPaths.Contains(pathToFile)).IsTrue();
 ```
-<sup><a href='/src/Tests/Tests.cs#L353-L358' title='Snippet source file'>snippet source</a> | <a href='#snippet-UseFile' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/Tests.cs#L368-L373' title='Snippet source file'>snippet source</a> | <a href='#snippet-UseFile' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
