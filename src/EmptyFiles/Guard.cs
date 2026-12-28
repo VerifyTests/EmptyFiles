@@ -2,13 +2,16 @@ namespace EmptyFiles;
 
 static class Guard
 {
-    public static void FileExists(string path, [CallerArgumentExpression("path")] string argumentName = "")
+    public static FileInfo FileExists(string path, [CallerArgumentExpression("path")] string argumentName = "")
     {
         AgainstNullOrEmpty(path, argumentName);
-        if (!File.Exists(path))
+        var file = new FileInfo(path);
+        if (!file.Exists)
         {
             throw new ArgumentException($"File not found. Path: {path}");
         }
+
+        return file;
     }
 
     public static void AgainstNullOrEmpty(string value, [CallerArgumentExpression("value")] string argumentName = "")

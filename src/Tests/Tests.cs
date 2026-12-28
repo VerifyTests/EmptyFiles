@@ -74,7 +74,8 @@ public class Tests
     {
         var path = AllFiles.GetPathFor(".png");
         var versionDirectory = new DirectoryInfo(Path.GetDirectoryName(path)!).Parent!;
-        await Assert.That(versionDirectory.Parent!.Name).IsEqualTo("EmptyFiles");
+        // Suffixed with the user name outside of Windows, where temp is usually shared.
+        await Assert.That(versionDirectory.Parent!.Name).StartsWith("EmptyFiles");
 
         // AssemblyVersion and FileVersion are both pinned to 1.0.0; extraction
         // must be keyed on the package (informational) version instead.
@@ -323,6 +324,20 @@ public class Tests
         }
 
         Directory.Delete(directory, true);
+    }
+
+    [Test]
+    public async Task WriteAllTo_replacesDifferentContentOfSameLength()
+    {
+        using var directory = new TempDirectory();
+        AllFiles.WriteAllTo(directory);
+        var path = Path.Combine(directory, "image", "empty.png");
+        await Assert.That(AllFiles.IsEmptyFile(path)).IsTrue();
+
+        var expected = File.ReadAllBytes(path);
+        File.WriteAllBytes(path, new byte[expected.Length]);
+        AllFiles.WriteAllTo(directory);
+        await Assert.That(File.ReadAllBytes(path).SequenceEqual(expected)).IsTrue();
     }
 
     [Test]

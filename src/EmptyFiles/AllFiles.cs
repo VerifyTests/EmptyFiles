@@ -96,7 +96,11 @@ public static class AllFiles
                 version = plusIndex == -1 ? informational : informational[..plusIndex];
             }
 
-            return Path.Combine(Path.GetTempPath(), "EmptyFiles", version);
+            // Outside of Windows the temp directory is usually shared between users, and a
+            // directory created by one user cannot be written to by the others.
+            var isWindows = Environment.OSVersion.Platform == PlatformID.Win32NT;
+            var root = isWindows ? "EmptyFiles" : $"EmptyFiles-{Environment.UserName}";
+            return Path.Combine(Path.GetTempPath(), root, version);
         });
 
     internal static string ExtractDirectory => extractDirectory.Value;
@@ -118,16 +122,14 @@ public static class AllFiles
         Directory.CreateDirectory(categoryDirectory);
         foreach (var emptyFile in items.Values)
         {
-            using var resource = emptyFile.OpenRead();
-            var target = Path.Combine(categoryDirectory, $"empty{emptyFile.Extension}");
-            if (File.Exists(target) &&
-                new FileInfo(target).Length == resource.Length)
+            var target = new FileInfo(Path.Combine(categoryDirectory, $"empty{emptyFile.Extension}"));
+            if (target.Exists &&
+                emptyFile.HasSameContent(target))
             {
                 continue;
             }
 
-            using var fileStream = File.Create(target);
-            resource.CopyTo(fileStream);
+            emptyFile.WriteTo(target.FullName);
         }
     }
 
@@ -140,9 +142,9 @@ public static class AllFiles
 
     public static void UseFile(Category category, string file)
     {
-        Guard.FileExists(file);
+        var info = Guard.FileExists(file);
         var extension = Path.GetExtension(file);
-        var emptyFile = new EmptyFile(file, File.GetLastWriteTime(file), category);
+        var emptyFile = new EmptyFile(file, info.LastWriteTime, category);
         switch (category)
         {
             case Category.Archive:
@@ -319,29 +321,33 @@ public static class AllFiles
 
     public static bool IsEmptyFile(string path)
     {
-        Guard.FileExists(path);
-        var extension = Path.GetExtension(path);
-        if (!files.TryGetValue(extension, out var emptyFile))
-        {
-            return false;
-        }
-
-        return File.GetLastWriteTime(path) == emptyFile.LastWriteTime;
+        // A single FileInfo, so that existence, timestamp, and length are one file system call.
+        var file = Guard.FileExists(path);
+        return files.TryGetValue(Path.GetExtension(path), out var emptyFile) &&
+               emptyFile.IsMatch(file);
     }
 
     public static void CreateFile(string path, bool useEmptyStringForTextFiles = false, Encoding? encoding = null)
     {
-        TryCreateDirectory(path);
         var extension = Path.GetExtension(path);
         if (useEmptyStringForTextFiles &&
-            FileExtensions.IsTextExtension(extension))
+            IsTextWithoutTemplate(extension))
         {
+            TryCreateDirectory(path);
             CreateTextFile(path, encoding);
             return;
         }
 
-        File.Copy(GetPathFor(extension), path, true);
+        // Before creating the directory, so an unknown extension leaves nothing behind.
+        var source = GetPathFor(extension);
+        TryCreateDirectory(path);
+        File.Copy(source, path, true);
     }
+
+    // Some text formats, for example rtf, are not valid when empty. So prefer the template.
+    static bool IsTextWithoutTemplate(string extension) =>
+        !files.ContainsKey(extension) &&
+        FileExtensions.IsTextExtension(extension);
 
     static void CreateTextFile(string path, Encoding? encoding)
     {
@@ -372,7 +378,7 @@ public static class AllFiles
         }
 
         if (useEmptyStringForTextFiles &&
-            FileExtensions.IsTextExtension(extension))
+            IsTextWithoutTemplate(extension))
         {
             TryCreateDirectory(path);
 
